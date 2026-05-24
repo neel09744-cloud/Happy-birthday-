@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday! 🎂</title>
+    <!-- Tailwind CSS for modern, adaptive layout and typography -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for premium typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Comfortaa', cursive;
+            background: radial-gradient(circle at center, #f472b6 0%, #831843 100%);
+            overflow: hidden;
+        }
+        
+        .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Twinkling Stars Background */
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration, 3s) infinite ease-in-out;
+            opacity: 0.4;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        /* Physics-based Falling & Bounce Animation for the Cake */
+        @keyframes fallAndBounce {
+            0% {
+                transform: translateY(-120vh) scaleY(1.3) scaleX(0.8);
+                animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+                opacity: 0;
+            }
+            60% {
+                transform: translateY(0) scaleY(0.9) scaleX(1.1);
+                animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1);
+                opacity: 1;
+            }
+            75% {
+                transform: translateY(-50px) scaleY(1.05) scaleX(0.95);
+                animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+            }
+            88% {
+                transform: translateY(0) scaleY(0.95) scaleX(1.05);
+                animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1);
+            }
+            95% {
+                transform: translateY(-12px) scaleY(1.02) scaleX(0.98);
+                animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+            }
+            100% {
+                transform: translateY(0) scaleY(1) scaleX(1);
+            }
+        }
+
+        .animate-cake-fall {
+            animation: fallAndBounce 2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            transform-origin: bottom center;
+        }
+
+        /* Candle Flame Flickering */
+        @keyframes flicker {
+            0%, 100% { transform: scale(1) rotate(-1deg); filter: drop-shadow(0 0 8px #f59e0b); }
+            20% { transform: scale(0.9) rotate(1deg); filter: drop-shadow(0 0 12px #f97316); }
+            40% { transform: scale(1.1) rotate(-2deg); filter: drop-shadow(0 0 10px #ef4444); }
+            60% { transform: scale(0.95) rotate(2deg); filter: drop-shadow(0 0 14px #f59e0b); }
+            80% { transform: scale(1.05) rotate(-1deg); filter: drop-shadow(0 0 9px #f97316); }
+        }
+
+        .flame-active {
+            animation: flicker 0.6s infinite alternate ease-in-out;
+            transform-origin: bottom center;
+        }
+
+        /* Floating Text/Elements */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 4s infinite ease-in-out;
+        }
+
+        /* Smoke puff when candle is blown out */
+        @keyframes smokePuff {
+            0% { transform: scale(0.2) translateY(0); opacity: 0.8; filter: blur(0px); }
+            50% { transform: scale(1) translateY(-20px); opacity: 0.4; filter: blur(2px); }
+            100% { transform: scale(1.5) translateY(-40px); opacity: 0; filter: blur(4px); }
+        }
+        .smoke-effect {
+            animation: smokePuff 1s forwards ease-out;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between items-center relative text-white select-none">
+
+    <!-- Starry pink-sky background container -->
+    <div id="stars-container" class="absolute inset-0 pointer-events-none z-0"></div>
+
+    <!-- Celebration Canvas for Confetti -->
+    <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none z-10"></canvas>
+
+    <!-- Header Overlay (Aligned to the top right, clean of any left side titles) -->
+    <header class="w-full max-w-4xl p-6 flex justify-end items-center z-20 absolute top-0">
+        <button id="audio-toggle" class="bg-white/20 hover:bg-white/30 active:scale-95 transition-all p-3 rounded-full text-sm flex items-center gap-2 backdrop-blur-md border border-white/20">
+            <span id="audio-icon">🔇</span>
+            <span id="audio-text">Unmute Music</span>
+        </button>
+    </header>
+
+    <!-- MAIN SCENE CONTAINER -->
+    <main class="flex-1 flex flex-col justify-center items-center w-full max-w-xl px-4 z-10 mt-16 relative">
+        
+        <!-- INITIAL SPLASH SCREEN -->
+        <div id="splash-screen" class="flex flex-col items-center justify-center text-center space-y-8 transition-opacity duration-1000 max-w-md">
+            <div class="space-y-3">
+                <span class="text-5xl animate-bounce inline-block">✨🍰✨</span>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-pink-100 py-2">
+                    A Pink Delight
+                </h1>
+                <p class="text-pink-100 text-sm md:text-base leading-relaxed">
+                    A special birthday drop is descending from the sweet pink heavens. Tap to unveil it!
+                </p>
+            </div>
+            
+            <button id="start-btn" class="relative group bg-gradient-to-r from-yellow-300 to-pink-500 hover:from-yellow-400 hover:to-pink-600 text-pink-950 font-extrabold py-4 px-10 rounded-full shadow-lg shadow-pink-900/40 transition-all duration-300 hover:scale-105 active:scale-95 tracking-wide text-lg border border-white/20">
+                <span class="relative z-10">Unwrap Gift 💖</span>
+                <div class="absolute inset-0 rounded-full bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+            </button>
+        </div>
+
+        <!-- THE MAIN BIRTHDAY STAGE (Hidden initially) -->
+        <div id="birthday-stage" class="hidden w-full flex flex-col items-center justify-between h-full py-6">
+            
+            <!-- Dynamic Wishing Title -->
+            <div class="text-center space-y-2 mt-4 transition-all duration-1000 transform opacity-0 -translate-y-10" id="wish-title-container">
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-tight uppercase text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-rose-200 to-yellow-100 serif-font drop-shadow-md">
+                    Happy Birthday!
+                </h2>
+                <p id="sub-wish" class="text-pink-100 text-sm md:text-base font-medium max-w-sm mx-auto tracking-wide animate-float">
+                    May your birthday be as sweet as cake!
+                </p>
+            </div>
+
+            <!-- Interactivity Hint/Blow out prompt -->
+            <div id="interaction-prompt" class="text-center opacity-0 transition-opacity duration-1000 my-2 z-20">
+                <div class="bg-yellow-400 text-pink-950 text-xs md:text-sm font-black py-2.5 px-6 rounded-full inline-flex items-center gap-2 animate-bounce shadow-lg cursor-pointer" onclick="blowOutCandle()">
+                    <span>🕯️</span> Click the candle to blow it out!
+                </div>
+            </div>
+
+            <!-- THE CAKE CONTAINER -->
+            <div id="cake-physics-box" class="relative w-72 h-72 flex items-end justify-center mb-8 pointer-events-none">
+                <div id="animated-cake" class="absolute bottom-0 w-full flex flex-col items-center justify-end pointer-events-auto cursor-pointer" onclick="blowOutCandle()">
+                    
+                    <!-- THE SVG CAKE SYSTEM -->
+                    <svg viewBox="0 0 300 300" class="w-full h-auto drop-shadow-[0_25px_25px_rgba(0,0,0,0.45)]">
+                        <!-- Plate -->
+                        <ellipse cx="150" cy="275" rx="120" ry="20" fill="#fbcfe8" />
+                        <ellipse cx="150" cy="272" rx="105" ry="15" fill="#fdf2f8" />
+                        
+                        <!-- Cake Base Layer (Dark Chocolate Cherry) -->
+                        <path d="M 60,210 L 60,260 A 90,15 0 0,0 240,260 L 240,210 A 90,15 0 0,1 60,210 Z" fill="#500724" />
+                        <!-- Cream fill -->
+                        <path d="M 60,225 A 90,15 0 0,0 240,225" fill="none" stroke="#fdf2f8" stroke-width="6" />
+                        <ellipse cx="150" cy="210" rx="90" ry="15" fill="#5c0620" />
+
+                        <!-- Cake Middle Layer (Strawberry Pink) -->
+                        <path d="M 75,150 L 75,200 A 75,12 0 0,0 225,200 L 225,150 A 75,12 0 0,1 75,150 Z" fill="#db2777" />
+                        <!-- Cream Fill Mid -->
+                        <path d="M 75,170 A 75,12 0 0,0 225,170" fill="none" stroke="#fdf2f8" stroke-width="5" />
+                        <ellipse cx="150" cy="150" rx="75" ry="12" fill="#ec4899" />
+
+                        <!-- Cake Top Layer (Vanilla Soft Whipped Cream) -->
+                        <path d="M 95,95 L 95,140 A 55,9 0 0,0 205,140 L 205,95 A 55,9 0 0,1 95,95 Z" fill="#fff1f2" />
+                        <!-- Pink Strawberry Drip frosting -->
+                        <path d="M 95,95 C 95,112 110,118 120,108 C 130,103 140,122 150,112 C 160,102 170,118 180,108 C 190,103 205,112 205,95 Z" fill="#f43f5e" />
+                        <ellipse cx="150" cy="95" rx="55" ry="9" fill="#fda4af" />
+
+                        <!-- Decorative Cherries and sprinkles -->
+                        <circle cx="120" cy="95" r="4" fill="#f43f5e" />
+                        <circle cx="180" cy="95" r="4" fill="#fbbf24" />
+                        <circle cx="150" cy="98" r="5" fill="#f43f5e" />
+                        <circle cx="135" cy="92" r="3" fill="#e11d48" />
+                        <circle cx="165" cy="92" r="3" fill="#ffffff" />
+
+                        <!-- THE CANDLE -->
+                        <ellipse cx="150" cy="95" rx="8" ry="3" fill="#f43f5e" />
+                        <!-- Gold striped stick -->
+                        <rect x="146" y="50" width="8" height="42" rx="3" fill="url(#candleGrad)" />
+                        <!-- Wick -->
+                        <line x1="150" y1="50" x2="150" y2="40" stroke="#4a0404" stroke-width="2" />
+
+                        <!-- FLAME -->
+                        <g id="candle-flame" class="opacity-0 transition-opacity duration-1000">
+                            <path d="M150,12 C146,25 142,32 146,40 C146,43 154,43 154,40 C158,32 154,25 150,12 Z" fill="#fbbf24" class="flame-active" />
+                            <path d="M150,7 C144,23 138,30 144,42 C144,45 156,45 156,42 C162,30 156,23 150,7 Z" fill="#f97316" class="flame-active" opacity="0.65" />
+                            <path d="M150,22 C148,27 146,32 148,38 C148,39 152,39 152,38 C154,32 152,27 150,22 Z" fill="#fef08a" class="flame-active" />
+                        </g>
+
+                        <!-- Candle color definition -->
+                        <defs>
+                            <linearGradient id="candleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#fbbf24" />
+                                <stop offset="50%" stop-color="#fef08a" />
+                                <stop offset="100%" stop-color="#d97706" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+
+                    <!-- Smoke Puff Anchor -->
+                    <div id="smoke-anchor" class="absolute top-[34px] left-[50%] -translate-x-1/2 w-4 h-4 pointer-events-none"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Interactive Prompt -->
+            <div class="h-12 w-full flex items-center justify-center">
+                <span id="instruction-label" class="text-xs text-pink-200 opacity-85 tracking-wider uppercase font-semibold">Designing your sweet surprise...</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Post-Blowing Wish Modal Overlay -->
+    <div id="wish-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 backdrop-blur-md opacity-0 transition-opacity duration-700">
+        <div class="bg-gradient-to-br from-purple-950 via-pink-950 to-rose-950 border border-pink-400/30 max-w-md w-full rounded-3xl p-8 text-center shadow-2xl relative overflow-hidden transform scale-90 transition-transform duration-700" id="modal-card">
+            
+            <div class="absolute inset-0 bg-[radial-gradient(#ffffff08_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+            
+            <div class="space-y-6 relative z-10">
+                <span class="text-6xl animate-pulse inline-block">🌸✨💖</span>
+                <h3 class="text-3xl font-extrabold serif-font text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-pink-200">
+                    Your Wish is Cast!
+                </h3>
+                <p class="text-pink-100 text-sm leading-relaxed font-light">
+                    May this year ahead overflow with sweet achievements, beautiful memories, and incredible breakthroughs. Shine beautifully always!
+                </p>
+                
+                <div class="pt-4 flex flex-col gap-3">
+                    <button onclick="restartExperience()" class="bg-gradient-to-r from-yellow-300 to-pink-500 hover:from-yellow-400 hover:to-pink-600 text-pink-950 font-bold py-3 px-8 rounded-full shadow-lg transition-transform active:scale-95 text-sm uppercase tracking-wider">
+                        Replay Celebration 🔄
+                    </button>
+                    <button onclick="closeModal()" class="text-pink-300 hover:text-white transition-colors text-xs underline decoration-dotted">
+                        Admire Cake Base
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Web Audio & Confetti Core logic scripts -->
+    <script>
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'happy-bday-app';
+
+        // Star generation logic for starry sky
+        const starsContainer = document.getElementById('stars-container');
+        const numStars = 70;
+        for (let i = 0; i < numStars; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            const size = Math.random() * 3 + 1.5;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.setProperty('--duration', `${Math.random() * 4 + 2}s`);
+            starsContainer.appendChild(star);
+        }
+
+        /* -------- MUSIC SYNTHESIZER (For He's a Jolly Good Fellow) -------- */
+        let audioCtx = null;
+        let isMuted = true;
+        let songTimer = null;
+        let currentNoteIndex = 0;
+
+        // "For He's a Jolly Good Fellow" in key of F Major / C Major (optimised range)
+        const celebratoryMelody = [
+            { note: 'G4', dur: 0.5 },
+            { note: 'C5', dur: 1.0 }, { note: 'C5', dur: 0.5 }, { note: 'C5', dur: 1.0 },
+            { note: 'B4', dur: 0.5 }, { note: 'C5', dur: 1.0 }, { note: 'D5', dur: 0.5 },
+            { note: 'E5', dur: 1.5 }, { note: 'D5', dur: 1.5 },
+            
+            { note: 'D5', dur: 1.0 }, { note: 'D5', dur: 0.5 }, { note: 'D5', dur: 1.0 },
+            { note: 'C5', dur: 0.5 }, { note: 'D5', dur: 1.0 }, { note: 'E5', dur: 0.5 },
+            { note: 'C5', dur: 1.5 }, { note: 'G4', dur: 1.0 }, { note: 'G4', dur: 0.5 },
+
+            { note: 'C5', dur: 1.0 }, { note: 'C5', dur: 0.5 }, { note: 'C5', dur: 1.0 },
+            { note: 'B4', dur: 0.5 }, { note: 'C5', dur: 1.0 }, { note: 'D5', dur: 0.5 },
+            { note: 'E5', dur: 1.0 }, { note: 'E5', dur: 0.5 }, { note: 'F5', dur: 1.0 }, { note: 'A4', dur: 0.5 },
+            
+            { note: 'G4', dur: 1.0 }, { note: 'C5', dur: 0.5 }, { note: 'E5', dur: 1.0 }, { note: 'D5', dur: 0.5 },
+            { note: 'C5', dur: 2.0 }
+        ];
+
+        const noteFreqs = {
+            'G4': 392.00, 'A4': 440.00, 'B4': 493.88,
+            'C5': 523.25, 'D5': 587.33, 'E5': 659.25,
+            'F5': 698.46, 'G5': 783.99
+        };
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playNote(frequency, duration) {
+            if (!audioCtx || isMuted) return;
+            
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            osc.type = 'triangle'; // Sweet warm synth chime
+            osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+            gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration - 0.05);
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playSongLoop() {
+            if (isMuted) return;
+            initAudio();
+
+            const note = celebratoryMelody[currentNoteIndex];
+            const baseTempo = 320; // Upbeat tempo
+            const durationMs = note.dur * baseTempo;
+
+            playNote(noteFreqs[note.note], durationMs / 1000);
+
+            currentNoteIndex = (currentNoteIndex + 1) % celebratoryMelody.length;
+            
+            songTimer = setTimeout(playSongLoop, durationMs + 40);
+        }
+
+        // Toggle Audio controls safely
+        const audioToggleBtn = document.getElementById('audio-toggle');
+        const audioIcon = document.getElementById('audio-icon');
+        const audioText = document.getElementById('audio-text');
+
+        audioToggleBtn.addEventListener('click', () => {
+            initAudio();
+            isMuted = !isMuted;
+            if (isMuted) {
+                audioIcon.textContent = '🔇';
+                audioText.textContent = 'Unmute Music';
+                clearTimeout(songTimer);
+            } else {
+                audioIcon.textContent = '🔊';
+                audioText.textContent = 'Mute Music';
+                currentNoteIndex = 0;
+                playSongLoop();
+            }
+        });
+
+
+        /* ---------------- CONFETTI CANVAS PARTICLES ---------------- */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let canvasActive = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, isExplosion = false) {
+                this.x = x;
+                this.y = y;
+                // Soft celebratory theme colors (Pinks, Golds, Creams)
+                const colors = ['#f472b6', '#fda4af', '#fbbf24', '#fffbeb', '#db2777', '#f43f5e'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.shape = Math.random() > 0.5 ? 'circle' : 
